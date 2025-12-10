@@ -1,54 +1,28 @@
 using DeveloperCodePairing.Application.Port;
 using DeveloperCodePairing.Domain.Order;
-using DeveloperCodePairing.Infrastructure.Persistence.OrderRepository;
 
 namespace DeveloperCodePairing.Infrastructure.Adapter
 {
     /// <summary>
-    /// Implementation of ISaveOrderPort for persisting orders
+    /// Implementation of both ISaveOrderPort and ILoadOrderPort for order persistence
     /// </summary>
-    public class SaveOrderAdapter : ISaveOrderPort
+    public class OrderAdapter : ISaveOrderPort, ILoadOrderPort
     {
-        private readonly IOrderRepository _orderRepository;
+        private readonly Dictionary<string, Order> _orders = new();
 
         /// <summary>
-        /// Initializes a new instance of the SaveOrderAdapter class
-        /// </summary>
-        /// <param name="orderRepository">The order repository</param>
-        public SaveOrderAdapter(IOrderRepository orderRepository)
-        {
-            _orderRepository = orderRepository ?? throw new ArgumentNullException(nameof(orderRepository));
-        }
-
-        /// <summary>
-        /// Saves an order to the repository
+        /// Saves an order to the in-memory storage
         /// </summary>
         /// <param name="order">The order to save</param>
         /// <returns>A task representing the save operation</returns>
         /// <exception cref="ArgumentNullException">Thrown when order is null</exception>
-        public async Task Save(Order order)
+        public Task Save(Order order)
         {
             if (order == null)
                 throw new ArgumentNullException(nameof(order));
 
-            await _orderRepository.Save(order);
-        }
-    }
-
-    /// <summary>
-    /// Implementation of ILoadOrderPort for loading orders
-    /// </summary>
-    public class LoadOrderAdapter : ILoadOrderPort
-    {
-        private readonly IOrderRepository _orderRepository;
-
-        /// <summary>
-        /// Initializes a new instance of the LoadOrderAdapter class
-        /// </summary>
-        /// <param name="orderRepository">The order repository</param>
-        public LoadOrderAdapter(IOrderRepository orderRepository)
-        {
-            _orderRepository = orderRepository ?? throw new ArgumentNullException(nameof(orderRepository));
+            _orders[order.Id.Value] = order;
+            return Task.CompletedTask;
         }
 
         /// <summary>
@@ -57,11 +31,39 @@ namespace DeveloperCodePairing.Infrastructure.Adapter
         /// <param name="orderId">The order ID</param>
         /// <returns>A task representing the find operation with the order if found, null otherwise</returns>
         /// <exception cref="ArgumentNullException">Thrown when orderId is null</exception>
-        public async Task<Order?> FindById(OrderId orderId)
+        public Task<Order?> FindById(OrderId orderId)
         {
             ArgumentNullException.ThrowIfNull(orderId);
 
-            return await _orderRepository.FindById(orderId);
+            _orders.TryGetValue(orderId.Value, out var order);
+            return Task.FromResult(order);
+        }
+
+        /// <summary>
+        /// Finds orders by user ID with pagination
+        /// </summary>
+        /// <param name="userId">The user ID to search for</param>
+        /// <param name="page">The page number (default: 1)</param>
+        /// <param name="pageSize">The page size (default: 10)</param>
+        /// <returns>A task representing the find operation with a tuple of orders and total count</returns>
+        /// <exception cref="ArgumentException">Thrown when userId is null or empty</exception>
+        public Task<(List<Order> Orders, int TotalCount)> FindByUserId(string userId, int page = 1, int pageSize = 10)
+        {
+            if (string.IsNullOrWhiteSpace(userId))
+                throw new ArgumentException("User ID cannot be null or empty", nameof(userId));
+
+            var userOrders = _orders.Values
+                .Where(o => o.UserId.Value == userId)
+                .OrderByDescending(o => o.CreatedAt)
+                .ToList();
+
+            var totalCount = userOrders.Count;
+            var pagedOrders = userOrders
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+
+            return Task.FromResult((pagedOrders, totalCount));
         }
     }
 }

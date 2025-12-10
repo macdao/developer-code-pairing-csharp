@@ -3,7 +3,6 @@ using DeveloperCodePairing.Application.Service;
 using DeveloperCodePairing.Api.Exceptions;
 using DeveloperCodePairing.Api.Adapter;
 using DeveloperCodePairing.Infrastructure.Adapter;
-using DeveloperCodePairing.Infrastructure.Persistence.OrderRepository;
 using Microsoft.AspNetCore.Mvc;
 
 public class Program
@@ -89,13 +88,14 @@ public class Program
 
         builder.Services.AddScoped<CreateOrderService>();
         builder.Services.AddScoped<GetOrderService>();
-        builder.Services.AddScoped<ISaveOrderPort, SaveOrderAdapter>();
-        builder.Services.AddScoped<ILoadOrderPort, LoadOrderAdapter>();
+
+        // Single OrderAdapter implements both ports
+        builder.Services.AddSingleton<OrderAdapter>();
+        builder.Services.AddSingleton<ISaveOrderPort>(provider => provider.GetRequiredService<OrderAdapter>());
+        builder.Services.AddSingleton<ILoadOrderPort>(provider => provider.GetRequiredService<OrderAdapter>());
 
         builder.Services.AddScoped<CreateOrderAdapter>();
         builder.Services.AddScoped<GetOrderAdapter>();
-
-        builder.Services.AddSingleton<IOrderRepository, InMemoryOrderRepository>();
 
         builder.Services.AddGlobalExceptionHandler();
 
