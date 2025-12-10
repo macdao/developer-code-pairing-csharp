@@ -24,7 +24,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DeveloperCodePairing.Api\DeveloperCodePairing.Api.csproj" />
+    <ProjectReference Include="..\DeveloperCodePairing.Configuration\DeveloperCodePairing.Configuration.csproj" />
   </ItemGroup>
 
 </Project>

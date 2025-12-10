@@ -39,7 +39,7 @@ namespace DeveloperCodePairing.Api.Adapter
             return new GetOrderResponse(
                 0,
                 "订单获取成功",
-                new OrderData(
+                new GetOrderData(
                     result.OrderId,
                     result.OrderNumber,
                     result.UserId,
@@ -55,7 +55,7 @@ namespace DeveloperCodePairing.Api.Adapter
                         result.DeliveryInfo.Address),
                     result.Remark,
                     result.Status,
-                    new PricingData(
+                    new GetPricingData(
                         result.Pricing.ItemsTotal,
                         result.Pricing.PackagingFee,
                         result.Pricing.DeliveryFee,
@@ -69,12 +69,12 @@ namespace DeveloperCodePairing.Api.Adapter
         public record GetOrderResponse(
             int Code,
             string Message,
-            OrderData Data);
+            GetOrderData Data);
 
         /// <summary>
         /// Order data in response
         /// </summary>
-        public record OrderData(
+        public record GetOrderData(
             string OrderId,
             string OrderNumber,
             string UserId,
@@ -83,7 +83,7 @@ namespace DeveloperCodePairing.Api.Adapter
             DeliveryInfoData DeliveryInfo,
             string? Remark,
             string Status,
-            PricingData Pricing,
+            GetPricingData Pricing,
             string CreatedAt);
 
         /// <summary>
@@ -106,7 +106,7 @@ namespace DeveloperCodePairing.Api.Adapter
         /// <summary>
         /// Pricing information
         /// </summary>
-        public record PricingData(
+        public record GetPricingData(
             decimal ItemsTotal,
             decimal PackagingFee,
             decimal DeliveryFee,

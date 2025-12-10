@@ -16,18 +16,26 @@
 
 [![Diagram](https://www.plantuml.com/plantuml/svg/ZPBHQjqm38Rl_HHwWFaDGcXxMCTW6uVJYrwCCTHOFJ5rB4zM1c4xxxwTG8eJfz2h1FtVhryIlicAekCGJ7xnCQ7W08wUSGnwpr6_uK1mxmNXm8u-m5UEd1Dsv0h-H9rYF0UwOt4a3pe5Qfex7gD3cTeM7ER-3GTsBsUvaWSEB2lNO--LzapNmUgGo39WU4S8V1AS2kx0G-98KRVS5t_kzItuTGXuuk1Cxnt1Qfwi9CGw9J96bb5W0TRi7mFGBPtXDgNWErJFSLO0Nlsbza3ostSq0ub5ULGuikXSg3cmjbtqYza4-Yhem565Go3P28_qzFD4lqRA-l-R4yTCLwHmW6ttiQhJhSEa99NVjXjrjnyqrgwvYu6YCFUfBx5U_dDy5imgOwUZK7M74oNENbccZV0ngjUvM31Wsq8ew2D9zbafTbHkLPJBcTUXkrGHD6zzP55e_bgx5sNs7qGBtnqFwEEFwcobiln2O_VRNymDHJSEuHy0)](https://www.plantuml.com/plantuml/uml/ZPBHQjqm38Rl_HHwWFaDGcXxMCTW6uVJYrwCCTHOFJ5rB4zM1c4xxxwTG8eJfz2h1FtVhryIlicAekCGJ7xnCQ7W08wUSGnwpr6_uK1mxmNXm8u-m5UEd1Dsv0h-H9rYF0UwOt4a3pe5Qfex7gD3cTeM7ER-3GTsBsUvaWSEB2lNO--LzapNmUgGo39WU4S8V1AS2kx0G-98KRVS5t_kzItuTGXuuk1Cxnt1Qfwi9CGw9J96bb5W0TRi7mFGBPtXDgNWErJFSLO0Nlsbza3ostSq0ub5ULGuikXSg3cmjbtqYza4-Yhem565Go3P28_qzFD4lqRA-l-R4yTCLwHmW6ttiQhJhSEa99NVjXjrjnyqrgwvYu6YCFUfBx5U_dDy5imgOwUZK7M74oNENbccZV0ngjUvM31Wsq8ew2D9zbafTbHkLPJBcTUXkrGHD6zzP55e_bgx5sNs7qGBtnqFwEEFwcobiln2O_VRNymDHJSEuHy0)
 
-#### 1. API层 (DeveloperCodePairing.Api)
-**职责**: 处理HTTP请求，响应控制
+#### 1. Configuration层 (DeveloperCodePairing.Configuration)
+**职责**: 程序入口点，依赖注入配置，中间件配置
 
 **技术栈**:
 - ASP.NET Core Web API (.NET 9.0)
-- JWT Bearer 认证
-- Swagger/OpenAPI 文档 (Swashbuckle.AspNetCore 7.2.0)
-- 全局异常处理 (IExceptionHandler)
-- CORS 支持
-- 模型验证与错误处理
+- JWT Bearer 认证配置
+- Swagger/OpenAPI 配置 (Swashbuckle.AspNetCore 7.2.0)
+- 全局异常处理配置
+- CORS 配置
+- 依赖注入容器配置
 
-#### 2. 领域层 (DeveloperCodePairing.Domain)
+#### 2. API层 (DeveloperCodePairing.Api)
+**职责**: 处理HTTP请求，响应控制
+
+**技术栈**:
+- ASP.NET Core Controllers
+- 模型验证与错误处理
+- HTTP 适配器实现
+
+#### 3. 领域层 (DeveloperCodePairing.Domain)
 **职责**: 核心业务逻辑，领域模型
 
 **技术栈**:
@@ -44,7 +52,7 @@
 - `Pricing` - 价格计算
 - `OrderStatus` - 订单状态枚举
 
-#### 3. 应用层 (DeveloperCodePairing.Application)
+#### 4. 应用层 (DeveloperCodePairing.Application)
 **职责**: 业务流程编排，用例实现
 
 **技术栈**:
@@ -59,7 +67,7 @@
 - `ISaveOrderPort/ILoadOrderPort` - 端口接口
 - `OrderNotFoundException` - 业务异常
 
-#### 4. 基础设施层 (DeveloperCodePairing.Infrastructure)
+#### 5. 基础设施层 (DeveloperCodePairing.Infrastructure)
 **职责**: 外部依赖实现，技术服务
 
 ### 测试框架
@@ -125,20 +133,23 @@ dotnet test --collect:"XPlat Code Coverage"
 
 **开发环境启动**:
 ```bash
-# 进入API项目目录
-cd DeveloperCodePairing.Api
+# 进入Configuration项目目录
+cd DeveloperCodePairing.Configuration
+
+# 信任 HTTPS 开发证书
+dotnet dev-certs https --trust
 
 # 启动开发服务器
-dotnet run
+dotnet run --project DeveloperCodePairing.Configuration
 
 # 或者使用热重载模式
 dotnet watch run
 ```
 
 服务启动后可通过以下地址访问：
-- **HTTP**: http://localhost:5118
-- **HTTPS**: https://localhost:7113
-- **Swagger UI**: http://localhost:5118/swagger
+- **HTTP**: http://localhost:5000
+- **HTTPS**: https://localhost:7000
+- **Swagger UI**: http://localhost:5000/swagger
 
 ### API 使用说明
 
@@ -155,7 +166,7 @@ Authorization: Bearer <your-jwt-token>
 
 **请求示例**:
 ```bash
-curl -X POST "http://localhost:5118/api/v1/orders" \
+curl -X POST "http://localhost:5000/api/v1/orders" \
   -H "Authorization: Bearer <your-jwt-token>" \
   -H "Content-Type: application/json" \
   -d '{
@@ -208,7 +219,7 @@ curl -X POST "http://localhost:5118/api/v1/orders" \
 
 **请求示例**:
 ```bash
-curl -X GET "http://localhost:5118/api/v1/orders/order-uuid-123" \
+curl -X GET "http://localhost:5000/api/v1/orders/order-uuid-123" \
   -H "Authorization: Bearer <your-jwt-token>"
 ```
 

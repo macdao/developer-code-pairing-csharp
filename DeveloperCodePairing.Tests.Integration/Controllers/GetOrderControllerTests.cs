@@ -137,7 +137,7 @@ public class GetOrderData
     public DeliveryInfoData DeliveryInfo { get; set; } = null!;
     public string? Remark { get; set; }
     public string Status { get; set; } = string.Empty;
-    public PricingData Pricing { get; set; } = null!;
+    public GetPricingData Pricing { get; set; } = null!;
     public string CreatedAt { get; set; } = string.Empty;
 }
 

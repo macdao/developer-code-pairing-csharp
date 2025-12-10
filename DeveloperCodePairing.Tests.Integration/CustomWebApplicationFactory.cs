@@ -27,9 +27,8 @@ public class TestAuthenticationSchemeOptions : AuthenticationSchemeOptions
 public class TestAuthenticationHandler(
     Microsoft.Extensions.Options.IOptionsMonitor<TestAuthenticationSchemeOptions> options,
     ILoggerFactory logger,
-    UrlEncoder encoder,
-    ISystemClock clock)
-    : AuthenticationHandler<TestAuthenticationSchemeOptions>(options, logger, encoder, clock)
+    UrlEncoder encoder)
+    : AuthenticationHandler<TestAuthenticationSchemeOptions>(options, logger, encoder)
 {
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
