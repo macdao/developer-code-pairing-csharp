@@ -7,7 +7,7 @@ namespace DeveloperCodePairing.Domain.Order
 
         public static Pricing Calculate(List<OrderItem> items)
         {
-            var itemsTotal = items.FirstOrDefault()!.Subtotal;
+            var itemsTotal = items.Select(item => item.Subtotal).FirstOrDefault();
             var finalAmount = itemsTotal + PACKAGING_FEE + DELIVERY_FEE;
 
             return new Pricing(itemsTotal, PACKAGING_FEE, DELIVERY_FEE, finalAmount);
