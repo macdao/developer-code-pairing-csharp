@@ -20,11 +20,6 @@
 **职责**: 程序入口点，依赖注入配置，中间件配置
 
 **技术栈**:
-- ASP.NET Core Web API (.NET 9.0)
-- JWT Bearer 认证配置
-- Swagger/OpenAPI 配置 (Swashbuckle.AspNetCore 7.2.0)
-- 全局异常处理配置
-- CORS 配置
 - 依赖注入容器配置
 
 #### 2. API层 (DeveloperCodePairing.Api)
@@ -112,9 +107,6 @@ dotnet build
 ```bash
 # 运行所有测试项目
 dotnet test
-
-# 运行测试并生成详细报告
-dotnet test --verbosity normal
 ```
 
 **运行特定测试项目**:
@@ -133,9 +125,6 @@ dotnet test --collect:"XPlat Code Coverage"
 
 **开发环境启动**:
 ```bash
-# 进入Configuration项目目录
-cd DeveloperCodePairing.Configuration
-
 # 信任 HTTPS 开发证书
 dotnet dev-certs https --trust
 
@@ -143,7 +132,7 @@ dotnet dev-certs https --trust
 dotnet run --project DeveloperCodePairing.Configuration
 
 # 或者使用热重载模式
-dotnet watch run
+dotnet watch run --project DeveloperCodePairing.Configuration
 ```
 
 服务启动后可通过以下地址访问：
