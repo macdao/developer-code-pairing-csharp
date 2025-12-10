@@ -14,6 +14,8 @@
 
 ### 分层架构与技术栈
 
+[![Diagram](https://www.plantuml.com/plantuml/svg/ZPBHQjqm38Rl_HHwWFaDGcXxMCTW6uVJYrwCCTHOFJ5rB4zM1c4xxxwTG8eJfz2h1FtVhryIlicAekCGJ7xnCQ7W08wUSGnwpr6_uK1mxmNXm8u-m5UEd1Dsv0h-H9rYF0UwOt4a3pe5Qfex7gD3cTeM7ER-3GTsBsUvaWSEB2lNO--LzapNmUgGo39WU4S8V1AS2kx0G-98KRVS5t_kzItuTGXuuk1Cxnt1Qfwi9CGw9J96bb5W0TRi7mFGBPtXDgNWErJFSLO0Nlsbza3ostSq0ub5ULGuikXSg3cmjbtqYza4-Yhem565Go3P28_qzFD4lqRA-l-R4yTCLwHmW6ttiQhJhSEa99NVjXjrjnyqrgwvYu6YCFUfBx5U_dDy5imgOwUZK7M74oNENbccZV0ngjUvM31Wsq8ew2D9zbafTbHkLPJBcTUXkrGHD6zzP55e_bgx5sNs7qGBtnqFwEEFwcobiln2O_VRNymDHJSEuHy0)](https://www.plantuml.com/plantuml/uml/ZPBHQjqm38Rl_HHwWFaDGcXxMCTW6uVJYrwCCTHOFJ5rB4zM1c4xxxwTG8eJfz2h1FtVhryIlicAekCGJ7xnCQ7W08wUSGnwpr6_uK1mxmNXm8u-m5UEd1Dsv0h-H9rYF0UwOt4a3pe5Qfex7gD3cTeM7ER-3GTsBsUvaWSEB2lNO--LzapNmUgGo39WU4S8V1AS2kx0G-98KRVS5t_kzItuTGXuuk1Cxnt1Qfwi9CGw9J96bb5W0TRi7mFGBPtXDgNWErJFSLO0Nlsbza3ostSq0ub5ULGuikXSg3cmjbtqYza4-Yhem565Go3P28_qzFD4lqRA-l-R4yTCLwHmW6ttiQhJhSEa99NVjXjrjnyqrgwvYu6YCFUfBx5U_dDy5imgOwUZK7M74oNENbccZV0ngjUvM31Wsq8ew2D9zbafTbHkLPJBcTUXkrGHD6zzP55e_bgx5sNs7qGBtnqFwEEFwcobiln2O_VRNymDHJSEuHy0)
+
 #### 1. API层 (DeveloperCodePairing.Api)
 **职责**: 处理HTTP请求，响应控制
 
@@ -24,12 +26,6 @@
 - 全局异常处理 (IExceptionHandler)
 - CORS 支持
 - 模型验证与错误处理
-
-**核心组件**:
-- `CreateOrderController` - 创建订单API
-- `GetOrderController` - 获取订单API
-- `GlobalExceptionHandler` - 统一异常处理
-- `CreateOrderAdapter/GetOrderAdapter` - 请求/响应适配器
 
 #### 2. 领域层 (DeveloperCodePairing.Domain)
 **职责**: 核心业务逻辑，领域模型
@@ -66,16 +62,6 @@
 #### 4. 基础设施层 (DeveloperCodePairing.Infrastructure)
 **职责**: 外部依赖实现，技术服务
 
-**技术栈**:
-- 内存数据存储
-- 仓储模式实现
-- 适配器实现
-
-**核心组件**:
-- `IOrderRepository` - 仓储接口
-- `InMemoryOrderRepository` - 内存仓储实现
-- `SaveOrderAdapter/LoadOrderAdapter` - 端口实现
-
 ### 测试框架
 
 #### 单元测试 (DeveloperCodePairing.Tests.Unit)
@@ -87,15 +73,8 @@
 #### 集成测试 (DeveloperCodePairing.Tests.Integration)
 - **测试框架**: MSTest + ASP.NET Core Test Framework
 - **测试工具**: Microsoft.AspNetCore.Mvc.Testing
-- **测试工厂**: CustomWebApplicationFactory
-- **认证测试**: TestAuthenticationHandler
 
 ### 配置与运行时
-
-#### 开发环境
-- HTTP URL: http://localhost:5118
-- HTTPS URL: https://localhost:7113
-- Swagger UI: /swagger
 
 #### 特性配置
 - Nullable Reference Types (启用)
@@ -104,3 +83,187 @@
 - 现代C#记录类型 (record types)
 - 主构造函数 (primary constructors)
 
+---
+
+## 使用指南
+
+### 快速开始
+
+#### 编译项目
+```bash
+# 恢复依赖包
+dotnet restore
+
+# 编译整个解决方案
+dotnet build
+```
+
+#### 运行自动化测试
+
+**运行所有测试**:
+```bash
+# 运行所有测试项目
+dotnet test
+
+# 运行测试并生成详细报告
+dotnet test --verbosity normal
+```
+
+**运行特定测试项目**:
+```bash
+# 单元测试
+dotnet test DeveloperCodePairing.Tests.Unit
+
+# 集成测试
+dotnet test DeveloperCodePairing.Tests.Integration
+
+# 运行测试并收集代码覆盖率
+dotnet test --collect:"XPlat Code Coverage"
+```
+
+#### 启动服务
+
+**开发环境启动**:
+```bash
+# 进入API项目目录
+cd DeveloperCodePairing.Api
+
+# 启动开发服务器
+dotnet run
+
+# 或者使用热重载模式
+dotnet watch run
+```
+
+服务启动后可通过以下地址访问：
+- **HTTP**: http://localhost:5118
+- **HTTPS**: https://localhost:7113
+- **Swagger UI**: http://localhost:5118/swagger
+
+### API 使用说明
+
+#### 认证说明
+所有API端点都需要JWT Bearer认证。在请求头中添加：
+```
+Authorization: Bearer <your-jwt-token>
+```
+
+#### API 端点
+
+##### 1. 创建订单
+**端点**: `POST /api/v1/orders`
+
+**请求示例**:
+```bash
+curl -X POST "http://localhost:5118/api/v1/orders" \
+  -H "Authorization: Bearer <your-jwt-token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "merchantId": "merchant-123",
+    "items": [
+      {
+        "dishId": "dish-001",
+        "dishName": "宫保鸡丁",
+        "quantity": 2,
+        "price": 28.50
+      },
+      {
+        "dishId": "dish-002", 
+        "dishName": "麻婆豆腐",
+        "quantity": 1,
+        "price": 18.00
+      }
+    ],
+    "deliveryInfo": {
+      "recipientName": "张三",
+      "recipientPhone": "13812345678",
+      "address": "北京市朝阳区某某街道123号"
+    },
+    "remark": "少辣，不要香菜"
+  }'
+```
+
+**响应示例**:
+```json
+{
+  "code": 0,
+  "message": "订单创建成功",
+  "data": {
+    "orderId": "order-uuid-123",
+    "orderNumber": "ORD20241210001",
+    "status": "Pending",
+    "pricing": {
+      "itemsTotal": 75.00,
+      "packagingFee": 2.00,
+      "deliveryFee": 5.00,
+      "finalAmount": 82.00
+    },
+    "createdAt": "2024-12-10T14:30:00Z"
+  }
+}
+```
+
+##### 2. 获取订单详情
+**端点**: `GET /api/v1/orders/{orderId}`
+
+**请求示例**:
+```bash
+curl -X GET "http://localhost:5118/api/v1/orders/order-uuid-123" \
+  -H "Authorization: Bearer <your-jwt-token>"
+```
+
+**响应示例**:
+```json
+{
+  "code": 0,
+  "message": "订单获取成功",
+  "data": {
+    "orderId": "order-uuid-123",
+    "orderNumber": "ORD20241210001",
+    "userId": "user-456",
+    "merchantId": "merchant-123",
+    "items": [
+      {
+        "dishId": "dish-001",
+        "dishName": "宫保鸡丁",
+        "quantity": 2,
+        "price": 28.50
+      },
+      {
+        "dishId": "dish-002",
+        "dishName": "麻婆豆腐", 
+        "quantity": 1,
+        "price": 18.00
+      }
+    ],
+    "deliveryInfo": {
+      "recipientName": "张三",
+      "recipientPhone": "13812345678",
+      "address": "北京市朝阳区某某街道123号"
+    },
+    "remark": "少辣，不要香菜",
+    "status": "Pending",
+    "pricing": {
+      "itemsTotal": 75.00,
+      "packagingFee": 2.00,
+      "deliveryFee": 5.00,
+      "finalAmount": 82.00
+    },
+    "createdAt": "2024-12-10T14:30:00Z"
+  }
+}
+```
+
+#### 错误响应格式
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "Bad Request",
+  "status": 400,
+  "detail": "请求参数验证失败",
+  "errors": {
+    "MerchantId": ["商家ID不能为空"],
+    "Items": ["订单至少包含一个餐品"]
+  }
+}
+```
